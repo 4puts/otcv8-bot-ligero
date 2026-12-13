@@ -1,9 +1,5 @@
-name: Build, Test, Release 3.2
-on:
-  push:
-    branches:
-      - main
-      - master
+name: Build, Test, Release 3.2 (Legacy)
+on: [workflow_dispatch]
 
 jobs:
   Windows:

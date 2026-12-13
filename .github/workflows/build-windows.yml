@@ -1,0 +1,52 @@
+name: Build Windows OTCv8 (Bot Ligero)
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+
+jobs:
+  Windows:
+    name: Build Windows x86
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Run vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgDirectory: ${{ runner.workspace }}/vcpkg
+          vcpkgTriplet: x86-windows-static
+          vcpkgGitCommitId: 3b3bd424827a1f7f4813216f6b32b6c61e386b2e
+          vcpkgArguments: >
+            boost-iostreams boost-asio boost-beast boost-system boost-variant boost-lockfree boost-process boost-program-options boost-uuid boost-filesystem
+            luajit glew physfs openal-soft libogg libvorbis zlib libzip bzip2 openssl liblzma
+
+      - name: Integrate vcpkg
+        run: ${{ runner.workspace }}\vcpkg\vcpkg integrate install
+
+      - name: Compile DirectX & OpenGL
+        timeout-minutes: 60
+        run: |
+          cd vc16
+          MSBuild /property:Configuration=DirectX /p:PlatformToolset=v143 /p:BUILD_REVISION=${{ github.run_number }}
+          MSBuild /property:Configuration=OpenGL /p:PlatformToolset=v143 /p:BUILD_REVISION=${{ github.run_number }}
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-Binaries
+          path: |
+            otclient_dx.exe
+            otclient_gl.exe
+          if-no-files-found: error
