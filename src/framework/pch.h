@@ -65,12 +65,18 @@
 #ifdef ANDROID
 #define BOOST_UUID_RANDOM_PROVIDER_FORCE_POSIX
 #endif
+#include <boost/version.hpp>
 #include <boost/system/config.hpp>
 #include <boost/system/error_code.hpp>
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>
 
+#if BOOST_VERSION >= 108700
+#include <boost/asio/io_context.hpp>
+namespace boost { namespace asio { using io_service = io_context; } }
+#else
 #include <boost/asio/io_service.hpp>
+#endif
 #include <boost/asio/ip/tcp.hpp>
 #ifndef __EMSCRIPTEN__
 #include <boost/asio/ssl.hpp>
