@@ -33,7 +33,16 @@
 #include <regex>
 
 #if not(defined(ANDROID) || defined(FREE_VERSION))
+#if not(defined(ANDROID) || defined(FREE_VERSION))
+#include <boost/version.hpp>
+#if BOOST_VERSION >= 108600
+#include <boost/process/v1/child.hpp>
+namespace bp = boost::process::v1;
+#else
 #include <boost/process.hpp>
+namespace bp = boost::process;
+#endif
+#endif
 #endif
 #include <locale>
 #include <zlib.h>
@@ -128,7 +137,7 @@ bool ResourceManager::launchCorrect(const std::string& product, const std::strin
     if (binary == m_binaryPath)
         return false;
 
-    boost::process::child c(binary.string());
+    bp::child c(binary.string());
     std::error_code ec2;
     if (c.wait_for(std::chrono::seconds(5), ec2)) {
         return c.exit_code() == 0;

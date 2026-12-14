@@ -5,8 +5,8 @@
     <PREPROCESSOR_DEFS>
         WIN32;
         _CRT_SECURE_NO_WARNINGS;
-        _WIN32_WINNT=0x0501;
-		    WINVER=0x0501;
+        _WIN32_WINNT=0x0601;
+		    WINVER=0x0601;
         OTCLIENT;
         CRASH_HANDLER;
         FW_GRAPHICS;

@@ -34,7 +34,15 @@
 #include <framework/http/http.h>
 
 #if not(defined(ANDROID) || defined(FREE_VERSION))
+#include <boost/version.hpp>
+#if BOOST_VERSION >= 108600
+#include <boost/process/v1/child.hpp>
+#include <boost/process/v1/args.hpp>
+namespace bp = boost::process::v1;
+#else
 #include <boost/process.hpp>
+namespace bp = boost::process;
+#endif
 #endif
 
 #include <locale>
@@ -191,7 +199,7 @@ void Application::close()
 void Application::restart()
 {
 #if not(defined(ANDROID) || defined(FREE_VERSION))
-    boost::process::child c(g_resources.getBinaryName());
+    bp::child c(g_resources.getBinaryName());
     std::error_code ec2;
     if (c.wait_for(std::chrono::seconds(1), ec2)) {
         g_logger.fatal("Updater restart error. Please restart application");
@@ -206,7 +214,7 @@ void Application::restart()
 void Application::restartArgs(const std::vector<std::string>& args)
 {
 #if not(defined(ANDROID) || defined(FREE_VERSION))
-    boost::process::child c(g_resources.getBinaryName(), boost::process::args(args));
+    bp::child c(g_resources.getBinaryName(), bp::args(args));
     std::error_code ec2;
     if (c.wait_for(std::chrono::seconds(1), ec2)) {
         g_logger.fatal("Updater restart error. Please restart application");
