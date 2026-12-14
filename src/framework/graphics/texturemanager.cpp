@@ -66,7 +66,7 @@ void TextureManager::cleanUnusedTextures(int maxAgeSeconds)
             continue;
         }
         long expectedInternal = internalRefs[tex.get()];
-        if(tex.use_count() <= expectedInternal && (maxAgeSeconds <= 0 || (nowSec - tex->getTime()) >= maxAgeSeconds)) {
+        if(tex.use_count() <= expectedInternal && (maxAgeSeconds <= 0 || (nowSec - tex->getTime()) >= static_cast<ticks_t>(maxAgeSeconds))) {
             it = m_textures.erase(it);
         } else {
             ++it;
